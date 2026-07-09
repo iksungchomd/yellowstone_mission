@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Yellowstone Expedition · 옐로스톤 원정대</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#1b3a2f; --pine2:#2d5a44; --moss:#5b8c6e;
+  --gold:#d9a441; --gold-soft:#f0d9a8;
+  --geyser:#3f97ab; --geyser-bg:#e7f2f4;
+  --cream:#f6f1e4; --paper:#fffdf7; --ink:#20302a; --ash:#6f7c74; --line:#e4dcc6;
+  --eagle:#c85a3c; --bear:#8a6a45; --star:#e8a53c;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;
+  background:radial-gradient(circle at 15% 6%, rgba(217,164,65,.10), transparent 40%),radial-gradient(circle at 85% 94%, rgba(63,151,171,.10), transparent 45%),var(--cream);
+  color:var(--ink);line-height:1.5;min-height:100vh;padding-bottom:40px;font-size:15px}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* DAY STRIP */
+.daystrip{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 6px;margin:0 -14px;scrollbar-width:none}
+.daystrip::-webkit-scrollbar{display:none}
+.daypill{flex:0 0 auto;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:7px 13px;text-align:center;cursor:pointer;transition:.15s;min-width:52px}
+.daypill .dn{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:18px;line-height:1;color:var(--pine2)}
+.daypill .dd{font-size:10.5px;color:var(--ash);margin-top:2px;white-space:nowrap}
+.daypill.active{background:var(--pine);border-color:var(--pine)}
+.daypill.active .dn{color:var(--gold)}
+.daypill.active .dd{color:var(--gold-soft)}
+
+/* HERO */
+.hero{position:relative;margin:6px 0 10px;padding:22px 22px 56px;border-radius:22px;background:linear-gradient(150deg,var(--pine) 0%,var(--pine2) 60%,var(--moss) 130%);color:var(--cream);overflow:hidden;box-shadow:0 14px 34px -14px rgba(27,58,47,.6)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:48px;background:radial-gradient(60px 48px at 12% 100%, var(--pine) 60%, transparent 61%),radial-gradient(80px 60px at 34% 100%, var(--pine) 58%, transparent 59%),radial-gradient(70px 54px at 58% 100%, var(--pine) 60%, transparent 61%),radial-gradient(96px 68px at 82% 100%, var(--pine) 58%, transparent 59%);opacity:.5}
+.hero .eyebrow{font-family:'Cormorant Garamond',serif;font-style:italic;letter-spacing:.5px;color:var(--gold-soft);font-size:16px;font-weight:600}
+.hero h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:38px;line-height:1;margin:2px 0 8px;letter-spacing:.5px}
+.hero .route{font-size:14.5px;color:#dfeee2;position:relative;z-index:2;font-weight:500}
+.hero .daychip{display:inline-block;margin-top:12px;background:var(--gold);color:var(--pine);font-weight:700;font-size:13px;padding:5px 14px;border-radius:30px;box-shadow:0 4px 0 rgba(0,0,0,.12);position:relative;z-index:2}
+
+/* PLAYER SWITCH */
+.pswitch{display:flex;gap:10px;margin:-36px 4px 14px;position:relative;z-index:5}
+.pbtn{flex:1;background:var(--paper);border:2.5px solid var(--line);border-radius:18px;padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:.2s;box-shadow:0 8px 22px -12px rgba(27,58,47,.4)}
+.pbtn .nm{font-size:18px;font-weight:900;color:var(--ash)}
+.pbtn .sc{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--ash)}
+.pbtn.active.ian{border-color:var(--eagle);background:linear-gradient(180deg,#fff,#fdeee9)}
+.pbtn.active.ian .nm{color:var(--eagle)}
+.pbtn.active.sean{border-color:var(--bear);background:linear-gradient(180deg,#fff,#f6efe5)}
+.pbtn.active.sean .nm{color:var(--bear)}
+.pbtn:not(.active){opacity:.6}
+
+/* PROGRESS */
+.progress{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin:0 4px 10px;box-shadow:0 6px 18px -12px rgba(27,58,47,.4)}
+.progress .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.progress .lbl{font-weight:700;font-size:15px}
+.progress .lbl b{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--pine)}
+.progress .lbl .of{color:var(--ash);font-weight:500;font-size:14px}
+.gauge{height:11px;border-radius:8px;background:var(--line);overflow:hidden}
+.gauge>span{display:block;height:100%;width:0;border-radius:8px;transition:width .5s cubic-bezier(.2,.8,.2,1);background:linear-gradient(90deg,var(--gold),var(--moss))}
+/* MEDALS */
+.medals{display:flex;gap:8px;margin-top:11px}
+.medal{flex:1;display:flex;align-items:center;gap:7px;justify-content:center;background:#f3eeE0;border:2px solid var(--line);border-radius:12px;padding:7px 6px;transition:.3s;position:relative;overflow:hidden}
+.medal .mi{font-size:22px;filter:grayscale(1) opacity(.35);transition:.3s}
+.medal .ml{font-size:10px;line-height:1.15;color:var(--ash);font-weight:600;text-align:left}
+.medal .ml b{font-size:12px}
+.medal.earned{border-color:var(--gold);background:linear-gradient(180deg,#fff8ea,#fdefcf)}
+.medal.earned .mi{filter:none;animation:medalpop .5s cubic-bezier(.2,1.4,.4,1)}
+.medal.earned .ml{color:var(--pine2)}
+#m-bronze.earned{border-color:#c58a5a;background:linear-gradient(180deg,#fbf0e6,#f6e0cc)}
+#m-silver.earned{border-color:#a9b0b8;background:linear-gradient(180deg,#f5f7f9,#e6ebf0)}
+#m-gold.earned{border-color:var(--gold);background:linear-gradient(180deg,#fff6da,#fdedbf)}
+@keyframes medalpop{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+
+.clearmsg{margin-top:8px;font-size:13px;font-weight:700;color:var(--moss);display:none}
+.clearmsg.show{display:block}
+.clearmsg.viabonus{color:var(--star)}
+
+/* CONFETTI */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:200;display:none}
+#confetti.show{display:block}
+.medal-banner{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:201;background:linear-gradient(135deg,var(--pine),var(--pine2));color:#fff;padding:22px 34px;border-radius:22px;text-align:center;box-shadow:0 20px 50px -10px rgba(0,0,0,.55);border:3px solid var(--gold);transition:transform .45s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.medal-banner.show{transform:translate(-50%,-50%) scale(1)}
+.medal-banner .big{font-size:56px;line-height:1}
+.medal-banner .t1{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;margin-top:6px;color:var(--gold-soft)}
+.medal-banner .t2{font-size:14px;margin-top:2px;color:#dfeee2}
+
+/* BONUS BANK */
+.bank{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fffaf0,#fdf2da);border:2px solid var(--gold);border-radius:16px;padding:11px 15px;margin:0 4px 14px;box-shadow:0 6px 18px -12px rgba(217,164,65,.5)}
+.bank .icon{font-size:26px}
+.bank .txt{flex:1}
+.bank .txt .l1{font-weight:700;font-size:14px;color:#8a5f10}
+.bank .txt .l2{font-size:12px;color:var(--ash);margin-top:1px}
+.bank .cnt{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:30px;color:var(--star)}
+.bank .cnt small{font-size:14px;font-family:'Noto Sans KR';color:var(--ash);font-weight:500}
+
+/* TABS */
+.tabs{display:flex;background:var(--pine);border-radius:14px;padding:5px;gap:5px;margin-bottom:14px;position:sticky;top:8px;z-index:20;box-shadow:0 6px 16px -8px rgba(27,58,47,.6)}
+.tab{flex:1;text-align:center;padding:10px 0;border-radius:10px;color:#cfe0d5;font-weight:700;font-size:15px;cursor:pointer;transition:.2s}
+.tab.active{background:var(--gold);color:var(--pine)}
+.panel{display:none;animation:fade .3s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* MISSION */
+.section-label{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:var(--pine2);margin:16px 4px 8px;display:flex;align-items:center;gap:8px;font-weight:700}
+.section-label::before{content:"";flex:0 0 22px;height:2px;background:var(--gold)}
+.section-label.bonus{color:#a06f14}
+.section-label.bonus::before{background:var(--star)}
+.mission{display:flex;align-items:center;gap:12px;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;transition:.15s;cursor:pointer;position:relative}
+.mission:active{transform:scale(.99)}
+.mission.done{background:linear-gradient(180deg,#eef6ef,#e5f0e6);border-color:var(--moss)}
+.mission.bonus{background:linear-gradient(180deg,#fffbf1,#fdf4de);border-color:var(--gold-soft);border-style:dashed}
+.mission.bonus.done{background:linear-gradient(180deg,#fff6e0,#fdeec6);border-color:var(--star);border-style:solid}
+.mission .box{flex:0 0 26px;height:26px;border:2.5px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;transition:.15s}
+.mission.done .box{background:var(--moss);border-color:var(--moss)}
+.mission.bonus.done .box{background:var(--star);border-color:var(--star)}
+.mission .emoji{font-size:24px;flex:0 0 auto}
+.mission .body{flex:1;min-width:0}
+.mission .title{font-size:15.5px;font-weight:700;color:var(--ink)}
+.mission.done .title{color:var(--ash)}
+.mission .sub{font-size:13px;color:var(--ash);margin-top:1px;font-weight:400;line-height:1.35}
+.mission.walk{border-left:5px solid var(--geyser)}
+.mission.smile{border-left:5px solid var(--eagle)}
+
+/* GUIDE */
+.timeline .slot{background:var(--paper);border:2px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.slot-head{display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer}
+.slot-time{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:17px;color:var(--gold);background:var(--pine);border-radius:9px;padding:4px 9px;min-width:56px;text-align:center}
+.slot-title{font-size:15px;font-weight:700;flex:1}
+.slot-arrow{color:var(--ash);transition:.25s;font-size:13px}
+.slot.open .slot-arrow{transform:rotate(90deg)}
+.slot-body{max-height:0;overflow:hidden;transition:max-height .4s ease;background:#fbf8ef}
+.slot.open .slot-body{max-height:900px}
+.slot-inner{padding:2px 16px 15px;font-size:14px;color:#40514a;line-height:1.55}
+.slot-inner .tip{background:#fff;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:8px 11px;margin:8px 0;font-size:13px}
+
+/* QUIZ */
+.qcard{background:var(--paper);border:2px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:12px}
+.qcard .q{font-size:15px;font-weight:700;color:var(--ink);display:flex;gap:8px;margin-bottom:10px}
+.qcard .q .qi{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:22px;line-height:1}
+.qopts{display:flex;flex-direction:column;gap:7px}
+.qopts button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink);transition:.15s}
+.qopts button.correct{background:var(--moss);border-color:var(--moss);color:#fff;font-weight:700}
+.qopts button.wrong{background:#f4d3cc;border-color:#d98a7a;color:#7a3325}
+.qexplain{margin-top:9px;font-size:13px;color:var(--pine2);background:var(--geyser-bg);border-radius:10px;padding:10px 12px;display:none;line-height:1.55}
+.qexplain.show{display:block}
+
+/* LEARN */
+.learn-intro{font-size:13.5px;color:var(--ash);margin:4px 4px 10px;font-weight:500}
+.lcard{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.lcard h4{font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--pine);display:flex;align-items:center;gap:9px;margin-bottom:8px;font-weight:700}
+.lcard .concept{font-size:14px;color:#38473f;line-height:1.6}
+.lcard .concept b{color:var(--pine2)}
+.lcard .look{background:var(--geyser-bg);border-left:3px solid var(--geyser);border-radius:0 8px 8px 0;padding:9px 12px;margin:10px 0 8px;font-size:13px;color:#2c6472;line-height:1.5}
+.lcard .words{margin-top:6px}
+.lcard .word{display:inline-block;background:var(--geyser);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin:5px 5px 0 0}
+
+.reset{display:block;margin:16px auto 0;background:none;border:1.5px solid var(--line);color:var(--ash);border-radius:20px;padding:7px 18px;font-family:inherit;font-size:13px;cursor:pointer}
+.trip-foot{text-align:center;color:var(--ash);margin:22px 6px 6px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--pine);color:var(--gold-soft);padding:12px 22px;border-radius:30px;font-weight:700;font-size:16px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);z-index:99;transition:.4s cubic-bezier(.2,.9,.2,1);border:2px solid var(--gold)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="daystrip" id="daystrip"></div>
+
+  <div class="hero">
+    <div class="eyebrow">Yellowstone Expedition · 옐로스톤 원정대</div>
+    <h1 id="hero-day">Day 1</h1>
+    <div class="route" id="hero-route">🚗 …</div>
+    <div class="daychip" id="hero-chip">…</div>
+  </div>
+
+  <div class="pswitch">
+    <div class="pbtn ian active" data-p="ian"><div class="nm">🦅 Ian</div><div class="sc" id="ian-summary">0개</div></div>
+    <div class="pbtn sean" data-p="sean"><div class="nm">🐻 Sean</div><div class="sc" id="sean-summary">0개</div></div>
+  </div>
+
+  <div class="progress">
+    <div class="top">
+      <span class="lbl"><b id="cur-done">0</b> <span class="of">/ <span id="cur-total">0</span> 기본 미션</span></span>
+      <span class="lbl" style="font-size:13px;color:var(--ash)" id="cur-name">🦅 Ian</span>
+    </div>
+    <div class="gauge"><span id="cur-gauge"></span></div>
+    <div class="medals" id="medals">
+      <div class="medal" id="m-bronze"><span class="mi">🥉</span><span class="ml">Bronze<br><b>80%</b></span></div>
+      <div class="medal" id="m-silver"><span class="mi">🥈</span><span class="ml">Silver<br><b>90%</b></span></div>
+      <div class="medal" id="m-gold"><span class="mi">🥇</span><span class="ml">Gold<br><b>100%</b></span></div>
+    </div>
+    <div class="clearmsg" id="clearmsg">🏆 오늘 미션 올클리어!</div>
+  </div>
+
+  <div class="bank">
+    <span class="icon">🐷</span>
+    <div class="txt"><div class="l1">보너스 저금통 <span id="bank-earned" style="color:var(--star)">0개</span> 모음!</div><div class="l2" id="bank-l2">보너스를 모으면 못한 미션을 채워줘 🌟</div></div>
+    <div class="cnt"><span id="bank-cnt">0</span><small>🌟</small></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="mission">🎯 미션</div>
+    <div class="tab" data-tab="guide">🗺️ 가이드 &amp; 배우기</div>
+  </div>
+
+  <div class="panel active" id="panel-mission">
+    <div id="mission-groups"></div>
+    <button class="reset" id="reset-btn">이 아이 · 오늘 기록 초기화</button>
+  </div>
+
+  <div class="panel" id="panel-guide">
+    <div class="timeline" id="timeline"></div>
+    <div class="section-label">Quiz · 오늘의 퀴즈</div>
+    <div id="quiz-deck"></div>
+    <div class="section-label">Learn · 오늘의 학습</div>
+    <div class="learn-intro">오늘 지나는 땅이 어떻게 만들어졌는지 알고 가면 더 재밌어!</div>
+    <div id="learn-deck"></div>
+    <div class="trip-foot">Rochester → Badlands → Yellowstone → Grand Teton → Black Hills → Home</div>
+  </div>
+</div>
+
+<div class="toast" id="toast">완료!</div>
+<canvas id="confetti"></canvas>
+<div class="medal-banner" id="medal-banner"><div class="big" id="mb-icon">🥇</div><div class="t1" id="mb-t1">Gold Medal!</div><div class="t2" id="mb-t2">오늘 미션 100% 완료!</div></div>
+
+<script>
+// Yellowstone Expedition — 10일 전체 데이터 v4
+// 미션=개수 집계. bonus:true = 보너스(안해도 만점, 하면 여행 저금통에 적립).
+// 매일: "오늘의 걷기" + 하이라이트에서 "웃으며 사진" 포함. 미션은 능동 동작(사진/인증/직접).
+const DAYS = [
+  /* ===== DAY 1 ===== */
+  {
+    n:1, date:"7월 10일 · 금", dow:"Fri",
+    route:"Rochester → Badlands → Wall",
+    dist:"약 590 km",
+    groups:[
+      {label:"On the Road · 차 안에서", items:[
+        {id:"d1r1",emoji:"🗺️",t:"주 경계 표지판 사진 찍기",s:"Minnesota → South Dakota 표지판 통과할 때"},
+        {id:"d1r2",emoji:"🌽",t:"옥수수밭 셀카 한 장",s:"지평선까지 이어지는 밭 배경으로"},
+        {id:"d1r3",emoji:"🌉",t:"Missouri River 건널 때 강 이름 외치기",s:"Chamberlain 근처 큰 다리 위에서 크게!"},
+      ]},
+      {label:"Badlands National Park", items:[
+        {id:"d1b1",emoji:"🎨",t:"줄무늬 색 5가지 사진으로 모으기",s:"노랑·빨강·회색·보라·갈색 층 각각 찰칵"},
+        {id:"d1b2",emoji:"🐿️",t:"Prairie dog 사진 찍기",s:'"삑!" 소리내는 프레리도그 포착'},
+        {id:"d1b3",emoji:"🦴",t:"Junior Ranger 활동책 받아오기",s:"Ben Reifel Visitor Center에서 직접 받기"},
+        {id:"d1b4",emoji:"🐑",t:"Bighorn sheep 또는 Bison 사진",s:"멀리서 조용히! 발견하면 대박"},
+      ]},
+      {label:"Wall Drug", items:[
+        {id:"d1w1",emoji:"💧",t:"무료 얼음물 마시는 사진",s:"Wall Drug 전설의 공짜 ice water 인증"},
+        {id:"d1w2",emoji:"🦕",t:"T-Rex 옆에서 무서운 포즈 사진",s:"움직이는 초록 공룡과 함께"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d1walk",emoji:"🚶",t:"Badlands 뷰포인트 산책로 걷기",s:"차에서 내려 전망대 한 바퀴 끝까지!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d1smile",emoji:"😄",t:"Wall Drug 간판 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 온 가족 미소"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d1e1",emoji:"🚿",t:"씻고 잠자리 준비",s:"긴 하루 끝, 깨끗하게!"},
+        {id:"d1e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:"오늘 가장 기억에 남는 순간"},
+        {id:"d1e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"Badlands 줄무늬? Prairie dog?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d1x1",emoji:"🌟",bonus:true,t:"Notch 근처 지층 화석 흔적 찾아 사진",s:"조개·뼈 같은 무늬 발견하면 보너스"},
+        {id:"d1x2",emoji:"🌟",bonus:true,t:"프레리도그 울음소리 흉내내기",s:'"삑삑!" 영상으로 남기면 성공'},
+      ]},
+    ],
+    guide:[
+      {time:"7:00",t:"Rochester 출발 🚗",b:`<div class="tip">💡 출발 전 화장실·간식·물 챙기기. 오늘은 가장 긴 이동 날 (약 6시간 운전).</div><p>I-90 서쪽으로. 유료도로(toll) 없어!</p>`},
+      {time:"11:30",t:"점심 · Chamberlain 🥪",b:`<p>Missouri River 큰 다리 근처 점심. 강을 건너면 풍경이 초원으로 확 바뀌어 — 여기부터 <b>Great Plains</b>야.</p>`},
+      {time:"2:30",t:"Badlands 진입 🏜️",b:`<p>Badlands Loop Road (Hwy 240) 드라이브. 뷰포인트마다 내려서 산책로 한 바퀴!</p><div class="tip">💡 America the Beautiful 패스로 입장료 무료.</div>`},
+      {time:"4:00",t:"Ben Reifel Visitor Center 🦴",b:`<p>화석 전시관 + Junior Ranger 활동책. Badlands는 화석의 보물창고!</p>`},
+      {time:"5:30",t:"Wall 도착 · Wall Drug 🍩",b:`<p>미국에서 제일 유명한 관광 잡화점. 공짜 얼음물의 전설! 도넛 명물, 뒷마당에 공룡·포토존.</p>`},
+      {time:"7:00",t:"Hansen Inn 체크인 🛏️",b:`<p>오늘 잘 곳! 짐 풀고 저녁 먹고 푹 쉬자. 내일은 Devils Tower로!</p>`},
+    ],
+    quiz:[
+      {id:"d1q1",q:"Badlands의 알록달록한 줄무늬는 어떻게 생겼을까?",o:["공룡이 색칠했다","수백만 년 동안 진흙·화산재가 층층이 쌓였다","비가 페인트를 뿌렸다"],a:1,e:"서로 다른 진흙·화산재가 켜켜이 쌓여 색이 다른 층(layer)이 됐어. 이게 퇴적층이야. 아래층일수록 더 오래된 시간!"},
+      {id:"d1q2",q:"Badlands는 왜 이렇게 뾰족뾰족하게 깎였을까?",o:["바람과 물이 무른 땅을 조금씩 깎아서","거인이 칼로 잘라서","원래부터 그랬다"],a:0,e:"비·바람이 무른 흙을 깎는 걸 침식(erosion)이라고 해. Badlands는 매년 약 1cm씩 깎여서, 약 50만 년 뒤엔 사라진대!"},
+    ],
+    learn:[
+      {emoji:"🪨",t:"퇴적층 · Sedimentary Layers",c:"진흙·모래·화산재가 <b>오랜 시간 층층이 쌓여</b> 만들어진 줄무늬 암석. 붉은 층은 옛날 토양, 회색·흰색 층은 화산재란다.",look:"👀 뷰포인트에서 절벽의 가로 줄무늬를 세어봐. 아래로 갈수록 오래된 과거!",w:["퇴적층","sedimentary","layer"]},
+      {emoji:"⛏️",t:"침식 · Erosion",c:"비·바람·물이 땅을 조금씩 깎아내는 과정. Badlands의 뾰족한 봉우리는 전부 침식이 만든 작품이야.",look:"👀 지금 이 순간에도 Badlands는 매년 약 1cm씩 깎이는 중!",w:["침식","erosion","weathering"]},
+      {emoji:"🌾",t:"대평원 · Great Plains",c:"미국 중부의 거대한 초원 지대. 비가 부족해 나무 대신 <b>키 큰 풀(prairie grass)</b>이 뒤덮고, 옛날엔 수천만 <b>Bison</b>이 누볐어.",look:"👀 지평선이 완전히 평평해? 그게 대평원. Prairie dog가 땅속 도시를 만들어.",w:["대평원","Great Plains","bison"]},
+    ]
+  },
+
+  /* ===== DAY 2 ===== */
+  {
+    n:2, date:"7월 11일 · 토", dow:"Sat",
+    route:"Badlands → Spearfish → Devils Tower → Sheridan",
+    dist:"약 460 km",
+    groups:[
+      {label:"Badlands 아침", items:[
+        {id:"d2a1",emoji:"🌅",t:"아침빛 붉은 지층 사진",s:"동향 지층이 아침에 더 붉게!"},
+      ]},
+      {label:"Spearfish Canyon", items:[
+        {id:"d2s1",emoji:"💦",t:"Roughlock Falls 폭포 앞에서 사진",s:"짧은 산책로 끝 폭포"},
+        {id:"d2s2",emoji:"📏",t:"협곡 절벽이 얼마나 높은지 손가락으로 재보기",s:"양옆 석회암 절벽 높이 가늠"},
+      ]},
+      {label:"Devils Tower", items:[
+        {id:"d2d1",emoji:"🗻",t:"타워 밑동에서 올려다보며 사진",s:"264m 거대 바위기둥과 함께"},
+        {id:"d2d2",emoji:"🧗",t:"쌍안경으로 클라이머 찾아 세보기",s:"암벽 오르는 사람 몇 명?"},
+        {id:"d2d3",emoji:"🪨",t:"육각 기둥 개수 10개 세보기",s:"세로로 갈라진 기둥 손가락으로 짚으며"},
+        {id:"d2d4",emoji:"🐿️",t:"타워 아래 프레리도그 사진",s:"밑동 초원의 프레리도그 마을"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d2walk",emoji:"🚶",t:"Notch Trail 사다리 코스 걷기",s:"통나무 사다리 오르고 협곡 노치까지 왕복!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d2smile",emoji:"😄",t:"Devils Tower 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 거대한 타워 배경"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d2e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d2e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d2e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"Devils Tower 기둥?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d2x1",emoji:"🌟",bonus:true,t:"Bridal Veil Falls도 찾아 사진",s:"Spearfish 두 번째 폭포까지"},
+        {id:"d2x2",emoji:"🌟",bonus:true,t:"영화 Close Encounters 포즈 따라하기",s:"타워를 손으로 가리키는 명장면"},
+      ]},
+    ],
+    guide:[
+      {time:"7:30",t:"Badlands 재진입 · Notch Trail 🪜",b:`<p>Wall Drug 도넛으로 아침. 아침빛에 지층이 붉게 물들어. Notch Trail은 통나무 사다리를 올라 협곡을 내려다보는 모험 코스!</p><div class="tip">💡 고소공포 있으면 Door Trail로 대체.</div>`},
+      {time:"10:30",t:"Spearfish Canyon 🌲",b:`<p>Roughlock Falls·Bridal Veil Falls 짧은 산책. 석회암 협곡 사이 시닉 드라이브.</p>`},
+      {time:"12:30",t:"점심 · Hulett 🥩",b:`<p>Devils Tower 직전 마을에서 점심. 77 Steakhouse에서 타워 원경이 보여.</p>`},
+      {time:"2:00",t:"Devils Tower 🗻",b:`<p>방문자센터 주차 → 타워 밑동 올려다보기 + 클라이머 관찰. 원주민 성지이자 영화 Close Encounters 촬영지.</p><div class="tip">💡 풀루프(1.3mi)는 생략 — 밑동에서 충분히 웅장.</div>`},
+      {time:"3:30",t:"Sheridan 이동 🚗",b:`<p>I-90 서행, Gillette·Buffalo 경유 약 2시간 반.</p>`},
+      {time:"6:00",t:"HIE Sheridan 체크인 🏨",b:`<p>조식 포함 호텔. 짐 풀고 저녁. 내일은 Bighorn 산맥을 넘어 Yellowstone으로!</p>`},
+    ],
+    quiz:[
+      {id:"d2q1",q:"Devils Tower의 세로 기둥은 어떻게 생겼을까?",o:["번개가 쪼개서","뜨거운 마그마가 식으면서 갈라져서","사람이 조각해서"],a:1,e:"땅속 마그마가 천천히 식으면서 부피가 줄어 세로로 쫙 갈라진 거야. 이걸 주상절리(columnar jointing)라고 해. 대부분 육각형 기둥이야!"},
+      {id:"d2q2",q:"Devils Tower는 원래 어디에 있었을까?",o:["처음부터 땅 위에","땅속 깊이 있다가 주변이 침식돼 드러남","하늘에서 떨어짐"],a:1,e:"마그마가 땅속에서 굳은 뒤, 주변의 무른 흙이 수백만 년 침식되면서 단단한 기둥만 남아 우뚝 드러난 거야!"},
+    ],
+    learn:[
+      {emoji:"🪨",t:"주상절리 · Columnar Jointing",c:"뜨거운 <b>마그마가 천천히 식을 때</b> 부피가 줄면서 규칙적으로 갈라져 생긴 기둥 모양. Devils Tower가 세계에서 가장 유명한 예야.",look:"👀 타워를 올려다보면 세로로 긴 기둥들이 다발처럼 보여. 대부분 6각형!",w:["주상절리","columnar","hexagonal","magma"]},
+      {emoji:"🧗",t:"성지이자 명소",c:"원주민 부족들에게 <b>신성한 장소</b>야. 6월엔 전통 의식 때문에 등반을 자제해. 스티븐 스필버그 영화의 배경이기도 해.",look:"👀 바위에 매달린 클라이머를 찾아봐. 개미처럼 작게 보일 거야.",w:["sacred","Native American"]},
+    ]
+  },
+
+  /* ===== DAY 3 ===== */
+  {
+    n:3, date:"7월 12일 · 일", dow:"Sun",
+    route:"Bighorn Mountains → Cody → Yellowstone",
+    dist:"약 500 km · 산맥 통과",
+    groups:[
+      {label:"Bighorn Mountains", items:[
+        {id:"d3b1",emoji:"⛰️",t:"Granite Pass 표지판 사진 (9,033ft)",s:"해발 높이 숫자까지 나오게!"},
+        {id:"d3b2",emoji:"💧",t:"Shell Falls 폭포 앞에서 사진",s:"방문자센터 폭포 전망대"},
+        {id:"d3b3",emoji:"🌊",t:"협곡 벽 층층 무늬 손으로 짚어보기",s:"바다에 잠겼던 옛 암층"},
+      ]},
+      {label:"Cody 보급 정차", items:[
+        {id:"d3c1",emoji:"⛽",t:"주유 만땅 직접 확인하기",s:"공원 안은 기름 비싸! 여기서 채우기"},
+        {id:"d3c2",emoji:"🪙",t:"세탁용 쿼터 동전 세어서 챙기기",s:"Walmart에서 $10~15어치"},
+      ]},
+      {label:"Yellowstone 진입", items:[
+        {id:"d3y1",emoji:"🏞️",t:"East Entrance 표지판 앞 사진",s:"드디어 옐로스톤!"},
+        {id:"d3y2",emoji:"🦬",t:"Hayden Valley 첫 버팔로 사진",s:"저녁 = 야생동물 활발"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d3walk",emoji:"🚶",t:"Shell Falls 전망대 산책로 걷기",s:"차에서 내려 폭포 전망대까지 끝까지!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d3smile",emoji:"😄",t:"East Entrance 옐로스톤 표지판 앞 활짝 웃으며 사진",s:"오늘의 대표 사진! 공원 입성 기념"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d3e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d3e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d3e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"첫 버팔로?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d3x1",emoji:"🌟",bonus:true,t:"Yellowstone Lake 사진 찍기",s:"높은 산속 거대 호수"},
+        {id:"d3x2",emoji:"🌟",bonus:true,t:"Bighorn sheep 실제로 발견해 사진",s:"산속 야생 양을 만나면 대박!"},
+      ]},
+    ],
+    guide:[
+      {time:"8:00",t:"Sheridan 출발 · Bighorn ⛰️",b:`<p>US-14 Bighorn Scenic Byway로 산을 넘어. Granite Pass(9,033ft)를 지나 Shell Canyon으로.</p><div class="tip">💡 서쪽 내리막 22mi 6% 급경사 — 멀미약 챙겨.</div>`},
+      {time:"10:00",t:"Shell Falls 💧",b:`<p>방문자센터 + 폭포 전망대. 이 협곡 벽은 <b>바다에 7번 잠겼다 융기한</b> 200만 년 암층이 드러난 거야!</p>`},
+      {time:"12:30",t:"점심 · Greybull / Cody 🍔",b:`<p>하산 후 점심. Cody의 Hungry Bear 그리즐리버거 인기.</p>`},
+      {time:"1:30",t:"Cody 보급 🤠",b:`<p>주유 만땅 + Walmart에서 3박치 간식·물·세탁용 쿼터. 관광은 스킵하고 공원 진입 서둘러.</p>`},
+      {time:"3:00",t:"East Entrance 진입 🦬",b:`<p>Buffalo Bill Scenic Byway 절경 → Sylvan Pass → Yellowstone Lake → Hayden Valley. 저녁이라 버팔로 첫 조우 가능!</p>`},
+      {time:"5:30",t:"Canyon Lodge 체크인 🏨",b:`<p>3박 묵을 곳! 2016년 신축 로지. 코인세탁 있어(쿼터 필요). 냉장고·전자레인지 없음.</p>`},
+    ],
+    quiz:[
+      {id:"d3q1",q:"Bighorn 산의 협곡 벽이 층층이 쌓인 이유는?",o:["옛날에 바다였다가 땅이 솟아올라서","공룡이 쌓아서","비가 만들어서"],a:0,e:"이 지역은 아주 오래전 여러 번 바다에 잠겼어. 바다 밑에 쌓인 층들이 나중에 땅이 솟으며(융기) 협곡 벽으로 드러난 거야!"},
+      {id:"d3q2",q:"공원 안에서 기름을 미리 채워야 하는 이유는?",o:["주유소가 드물고 비싸서","기름이 색깔이 달라서","규칙이라서"],a:0,e:"Yellowstone은 엄청 넓은데 주유소가 몇 개 없고 가격도 비싸. 그래서 Cody에서 만땅 채우는 게 똑똑한 여행자!"},
+    ],
+    learn:[
+      {emoji:"🌊",t:"융기 · Uplift",c:"땅속 힘으로 땅덩어리가 <b>위로 솟아오르는 것</b>. Bighorn 산맥은 약 7천만 년 전 지각이 부딪치며 솟아올랐고, 그 속에 옛 바다 밑 암층이 들어있어.",look:"👀 협곡 벽의 수평 줄무늬 = 옛날 바다 밑에 쌓인 층. 지금은 산 위에 있지!",w:["융기","uplift","sea layer"]},
+      {emoji:"🏔️",t:"고도와 생태 · Elevation Zones",c:"산은 높이에 따라 사는 생물이 달라. <b>낮은 곳엔 프레리도그, 중간엔 사슴·엘크, 높은 알프스 툰드라엔 Bighorn sheep</b>이 살아.",look:"👀 산을 오르며 나무가 점점 작아지다 사라지는 지점(tree line)을 찾아봐.",w:["고도대","elevation","tree line"]},
+    ]
+  },
+
+  /* ===== DAY 4 ===== */
+  {
+    n:4, date:"7월 13일 · 월", dow:"Mon",
+    route:"Grand Canyon of Yellowstone + Hayden Valley",
+    dist:"공원 안 · 야생동물의 날",
+    groups:[
+      {label:"새벽 야생동물", items:[
+        {id:"d4a1",emoji:"🌅",t:"Hayden Valley 일출 사진 찍기",s:"5:30~ 들소 대무리, 곰·늑대 확률 최고"},
+        {id:"d4a2",emoji:"🔭",t:"쌍안경으로 동물 종류 3가지 찾기",s:"들소·엘크·코요테… 25m 이상 거리!"},
+      ]},
+      {label:"Grand Canyon of Yellowstone", items:[
+        {id:"d4c1",emoji:"🌊",t:"Lower Falls 폭포 사진",s:"308ft, 나이아가라의 2배 높이"},
+        {id:"d4c2",emoji:"🎨",t:"Artist Point에서 협곡 사진",s:"옐로스톤 최고 전망! 노란 협곡 벽"},
+        {id:"d4c3",emoji:"🟡",t:"협곡이 왜 노란지 색 찾아 말하기",s:'"Yellow"stone 이름의 비밀'},
+      ]},
+      {label:"Mud Volcano", items:[
+        {id:"d4m1",emoji:"🌋",t:"부글부글 진흙 온천 영상 찍기",s:"땅이 끓는 소리까지 담기"},
+        {id:"d4m2",emoji:"👃",t:"유황 냄새 맡고 표정 사진",s:"계란 썩은 냄새! 지열의 증거"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d4walk",emoji:"🚶",t:"Brink of Lower Falls 계단 내려가기",s:"폭포 정상 바로 위까지 (왕복 0.75mi)"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d4smile",emoji:"😄",t:"Artist Point에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 노란 협곡 배경"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d4e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d4e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d4e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"폭포? 곰?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d4x1",emoji:"🌟",bonus:true,t:"저녁 Lamar Valley 또는 Hayden 재방문해 야생동물 찾기",s:"석양 무렵 골든타임! Lamar는 늑대 명소 🐺"},
+        {id:"d4x2",emoji:"🌟",bonus:true,t:"곰 또는 늑대 실제로 발견",s:"봤다면 오늘의 슈퍼스타 🐻🐺"},
+      ]},
+    ],
+    guide:[
+      {time:"5:30",t:"새벽 Hayden Valley 🌅",b:`<p>옐로스톤 최고 야생동물 타임 = 새벽! Canyon Lodge에서 15분. 일출 무렵 들소 대무리, 회색곰·늑대·코요테 확률 최고.</p><div class="tip">🔭 쌍안경 필수. 갓길 pullout에서 조용히.</div>`},
+      {time:"9:00",t:"Grand Canyon of Yellowstone 🌊",b:`<p>North Rim: Brink of Lower Falls(폭포 정상), Lookout Point. South Rim: <b>Artist Point</b>(필수 전망)! 노란 협곡 벽과 308ft 폭포.</p>`},
+      {time:"12:00",t:"점심 · Canyon Eatery 🍽️",b:`<p>Canyon Village 푸드홀에서 점심. 공원엔 무료 셔틀 없어 — 전부 자가용.</p>`},
+      {time:"1:30",t:"Mud Volcano 🌋",b:`<p>부글부글 끓는 진흙 온천 + 유황 냄새. 발밑이 뜨거운 초화산이란 증거!</p>`},
+      {time:"3:00",t:"오후 휴식 😴",b:`<p>새벽 기상 보충 + 더위 회피. Canyon Lodge에서 쉬기.</p>`},
+      {time:"6:30",t:"저녁 Lamar 또는 Hayden 재방문 🦬🐺",b:`<p>석양 무렵 다시 야생동물 골든타임! 늑대에 진심이면 북동쪽 <b>Lamar Valley</b>("옐로스톤의 세렝게티")까지, 가볍게 가려면 가까운 Hayden으로. 하루 두 번 노려 곰·늑대 확률 극대화. (보너스 미션!)</p>`},
+    ],
+    quiz:[
+      {id:"d4q1",q:'"Yellowstone(노란 돌)"이란 이름은 어디서 왔을까?',o:["금이 많아서","협곡 벽 바위가 노란색이라서","노을이 노래서"],a:1,e:"Grand Canyon of Yellowstone의 협곡 벽이 노란색이야. 뜨거운 물이 바위 속 철분을 변화시켜 노랑·주황·빨강으로 물들인 거야!"},
+      {id:"d4q2",q:"발밑에서 진흙이 부글부글 끓고 유황 냄새가 나는 이유는?",o:["땅속 깊이 거대한 마그마(초화산)가 있어서","누가 불을 피워서","온천을 만들어서"],a:0,e:"Yellowstone은 거대한 초화산(supervolcano) 위에 있어! 땅속 마그마가 물과 진흙을 데워서 온천·간헐천·부글거리는 진흙탕을 만들어."},
+    ],
+    learn:[
+      {emoji:"🌋",t:"초화산 · Supervolcano",c:"Yellowstone 전체가 <b>거대한 초화산 위</b>에 있어. 땅속 마그마 방이 어마어마하게 커서, 온 공원의 온천·간헐천·끓는 진흙이 전부 이 열 때문이야. 역사상 <b>3번 대폭발</b>했어 (210만·130만·64만 년 전).",look:"👀 김이 모락모락 나는 땅, 부글대는 진흙, 유황 냄새 = 전부 초화산이 살아있다는 증거!",w:["초화산","supervolcano","caldera","magma"]},
+      {emoji:"🌊",t:"협곡의 색 · Iron Oxidation",c:"뜨거운 물과 증기가 바위 속 <b>철분을 녹슬게(산화)</b> 해서 노랑·주황·빨강으로 물들여. 그래서 이름이 Yellowstone!",look:"👀 Artist Point에서 협곡 벽 색을 세어봐. 노랑·분홍·주황·흰색이 섞여 있어.",w:["산화","oxidation","iron","canyon"]},
+    ]
+  },
+
+  /* ===== DAY 5 ===== */
+  {
+    n:5, date:"7월 14일 · 화", dow:"Tue",
+    route:"Grand Prismatic + Old Faithful + Norris",
+    dist:"공원 안 · 간헐천의 날",
+    groups:[
+      {label:"Norris Geyser Basin", items:[
+        {id:"d5n1",emoji:"💨",t:"땅에서 김 뿜는 곳 영상 찍기",s:"세계에서 제일 뜨거운 간헐천 지대"},
+        {id:"d5n2",emoji:"🌕",t:"달 표면 같은 하얀 땅에서 우주인 포즈",s:"보드워크 위에서만!"},
+      ]},
+      {label:"Grand Prismatic", items:[
+        {id:"d5g1",emoji:"🌈",t:"무지개 온천 색 5가지 사진으로 모으기",s:"파랑·초록·노랑·주황·빨강"},
+        {id:"d5g2",emoji:"📏",t:"온천 크기 몸으로 표현하기",s:"지름 112m = 축구장보다 커!"},
+      ]},
+      {label:"Old Faithful", items:[
+        {id:"d5o1",emoji:"⏰",t:"Old Faithful 분출 영상 찍기",s:"90분마다 하늘로 솟구침!"},
+        {id:"d5o2",emoji:"🪵",t:"Old Faithful Inn 통나무 로비 사진",s:"세계 최대 통나무 건물 (1904)"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d5walk",emoji:"🚶",t:"Grand Prismatic Overlook 언덕까지 걷기",s:"위에서 봐야 무지개 전체! 왕복 1.6mi 완주"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d5smile",emoji:"😄",t:"Grand Prismatic 무지개 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 무지개 온천 배경"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d5e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d5e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d5e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"Grand Prismatic 무지개?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d5x1",emoji:"🌟",bonus:true,t:"Geyser Hill 보드워크 한 바퀴 더 걷기",s:"여러 작은 간헐천 구경"},
+        {id:"d5x2",emoji:"🌟",bonus:true,t:"Old Faithful 다음 분출 시간 맞히기",s:"앱 확인 전에 예측해보기"},
+      ]},
+    ],
+    guide:[
+      {time:"6:30",t:"Canyon Lodge 출발 ⏰",b:`<p>일찍 출발이 최강 무기! 주차 지옥을 피하려면 남들보다 2~3시간 먼저. 순서: Norris → 남하 → Grand Prismatic → Old Faithful.</p>`},
+      {time:"7:00",t:"Norris Geyser Basin 💨",b:`<p>세계에서 가장 뜨겁고 산성이 강한 간헐천 지대. Porcelain Basin은 달 표면 같아. Steamboat Geyser(세계 최대)도 여기 있어.</p>`},
+      {time:"9:30",t:"Grand Prismatic 🌈",b:`<p>Fairy Falls 주차장 → Overlook 언덕(왕복 1.6mi)에서 내려다봐야 무지개 전체가 보여! 미국 최대 온천, 지름 112m.</p>`},
+      {time:"11:30",t:"Old Faithful ♨️",b:`<p>먼저 Old Faithful Inn에서 점심(인파 회피). 1904년 통나무 로비 구경. 90분 간격 분출 관람 — 앱으로 시간 확인!</p>`},
+      {time:"3:00",t:"Canyon 복귀 🚗",b:`<p>Madison-Norris 경유. 여유되면 Gibbon Falls 5분 정차.</p>`},
+      {time:"5:00",t:"저녁 · Canyon Lodge 휴식 😴",b:`<p>가장 많이 걸은 날 — 푹 쉬자.</p>`},
+    ],
+    quiz:[
+      {id:"d5q1",q:"간헐천(geyser)이 하늘로 물을 뿜는 이유는?",o:["펌프가 있어서","땅속 물이 마그마에 끓어 압력이 터져서","바람이 불어서"],a:1,e:"땅속 좁은 통로의 물이 마그마 열로 끓다가, 압력이 한계를 넘으면 증기와 함께 폭발하듯 솟구쳐! 식으면 다시 차오르고 반복돼."},
+      {id:"d5q2",q:"Grand Prismatic의 알록달록한 색은 무엇이 만들까?",o:["물감","온도에 따라 다른 박테리아(미생물)","무지개"],a:1,e:"뜨거운 물을 좋아하는 열애호 박테리아(thermophile)가 만들어. 온도가 다른 곳마다 다른 종류가 살아서 파랑·초록·노랑·주황 띠가 생겨!"},
+    ],
+    learn:[
+      {emoji:"♨️",t:"간헐천의 원리 · How Geysers Work",c:"땅속 좁은 통로에 물이 고여 있어. 마그마가 아래에서 데우면 물이 끓기 시작하고, <b>압력이 쌓이다 한계를 넘으면 증기와 함께 폭발</b>하듯 솟구쳐. 그 다음 다시 물이 차오르며 반복돼서 '간헐(때때로)'천이야.",look:"👀 Old Faithful은 약 90분마다 규칙적으로 분출해. 방문자센터 앱에서 다음 시간을 확인해봐!",w:["간헐천","geyser","pressure","steam"]},
+      {emoji:"🌈",t:"온천의 색 · Thermophiles",c:"뜨거운 물을 좋아하는 <b>미생물(열애호 박테리아)</b>이 색을 만들어. 가장 뜨거운 가운데는 파란색, 가장자리로 갈수록 온도가 낮아지며 초록→노랑→주황으로 바뀌어. 재밌게도 이런 박테리아가 <b>코로나 검사(PCR)</b>에도 쓰여!",look:"👀 Grand Prismatic의 색 순서가 곧 온도 지도야. 가운데가 제일 뜨거워.",w:["thermophile","박테리아","PCR"]},
+    ]
+  },
+
+  /* ===== DAY 6 ===== */
+  {
+    n:6, date:"7월 15일 · 수", dow:"Wed",
+    route:"West Thumb → Grand Teton",
+    dist:"약 240 km · 남쪽 관통",
+    groups:[
+      {label:"Yellowstone 마지막", items:[
+        {id:"d6y1",emoji:"🏞️",t:"West Thumb 호숫가 온천 사진",s:"호수 옆 간헐천 — 4대 간헐천 지역 완성!"},
+      ]},
+      {label:"Grand Teton 진입", items:[
+        {id:"d6t1",emoji:"🏔️",t:"뾰족한 Teton 연봉 첫 사진",s:"칼날처럼 뾰족한 산봉우리"},
+        {id:"d6t2",emoji:"🏞️",t:"Jackson Lake 호수 사진",s:"티턴 산 아래 큰 호수"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d6walk",emoji:"🚶",t:"West Thumb 호숫가 보드워크 걷기",s:"호수와 온천 사이 산책로 한 바퀴!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d6smile",emoji:"😄",t:"Teton 연봉 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 뾰족한 산 배경"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d6e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d6e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d6e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"뾰족한 Teton?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d6x1",emoji:"🌟",bonus:true,t:"무스(Moose) 발견해 사진",s:"호숫가·습지의 큰 사슴 (티턴 진입로)"},
+        {id:"d6x2",emoji:"🌟",bonus:true,t:"West Thumb 온천 색깔 3가지 찾아 사진",s:"호숫가 온천의 파랑·초록·노랑"},
+      ]},
+    ],
+    guide:[
+      {time:"8:00",t:"여유로운 아침 · 짐 정리 ☕",b:`<p>오늘은 남쪽 Grand Teton으로 이동하는 날! 어제까지 야생동물을 실컷 봤으니 오늘 아침은 여유롭게. (늑대에 더 진심이었다면 Day4 저녁 Lamar를 노렸어야 해 — 오늘은 이동 방향이 반대라 Lamar는 어려워.)</p>`},
+      {time:"11:00",t:"Canyon Lodge 체크아웃 🧺",b:`<p>정리 + 마지막 코인세탁 기회(다음 숙소는 세탁 없음).</p>`},
+      {time:"12:00",t:"West Thumb Geyser Basin 🏞️",b:`<p>Yellowstone Lake 호숫가의 온천! 호수+간헐천이 함께 있는 특별한 곳. 이걸로 4대 간헐천 지역 완성.</p>`},
+      {time:"2:30",t:"Grand Teton 진입 🏔️",b:`<p>South Entrance → Rockefeller Pkwy → 티턴 첫 조망! Jackson Lake와 칼날 같은 티턴 연봉.</p>`},
+      {time:"4:00",t:"Jackson Lake Lodge 체크인 🏨",b:`<p>2박 묵을 곳. 로비 대형 통창으로 티턴 파노라마가 명물! 냉장고·세탁 없음.</p>`},
+    ],
+    quiz:[
+      {id:"d6q1",q:"1995년 Yellowstone에 늑대를 다시 데려온 뒤 놀라운 일이 벌어졌어. 무엇일까?",o:["강물이 마름","엘크가 줄고 나무·강 생태계가 되살아남","아무 변화 없음"],a:1,e:"늑대가 엘크 수를 조절하자, 엘크가 다 뜯어먹던 어린 나무가 자라고, 나무 덕에 강둑이 안정되고 비버·새·물고기가 돌아왔어. 이걸 트로픽 캐스케이드라고 해!"},
+      {id:"d6q2",q:"Teton 산은 왜 앞에 낮은 언덕(foothill) 없이 갑자기 솟아 있을까?",o:["단층이 뚝 끊겨 한쪽만 솟아올라서","누가 깎아서","원래 그런 산이라서"],a:0,e:"땅이 단층(fault)을 따라 뚝 끊기면서 한쪽만 위로 솟은 단층블록 산이야. 그래서 앞에 완만한 언덕 없이 평지에서 곧장 칼날처럼 솟아 있어!"},
+    ],
+    learn:[
+      {emoji:"🐺",t:"트로픽 캐스케이드 · Wolves Change Rivers",c:"1995년 늑대 14마리를 다시 데려왔어. 늑대가 엘크를 조절하자 → 어린 나무가 자라고 → 강둑이 튼튼해지고 → 비버·새·물고기가 돌아왔어. <b>최상위 포식자 하나가 강의 모양까지 바꾼</b> 거야!",look:"👀 강가에 버드나무·미루나무가 무성해? 그게 늑대가 돌아온 덕분이야.",w:["트로픽 캐스케이드","wolf","keystone"]},
+      {emoji:"🏔️",t:"단층블록 산 · Fault-block Mountains",c:"땅속 단층을 따라 <b>한쪽 땅덩어리가 통째로 솟아오른</b> 산이야. Teton은 아주 젊은 산(약 1천만 년)이라 아직 뾰족뾰족하고, 앞에 낮은 언덕이 없어.",look:"👀 평지에서 산이 곧바로 칼날처럼 솟은 모습을 봐. 세계에서 손꼽히는 극적인 산 앞모습이야.",w:["단층","fault-block","Teton"]},
+    ]
+  },
+
+  /* ===== DAY 7 ===== */
+  {
+    n:7, date:"7월 16일 · 목", dow:"Thu",
+    route:"Grand Teton 풀데이 + Jackson 타운",
+    dist:"공원 안 · 하이킹의 날",
+    groups:[
+      {label:"Jenny Lake", items:[
+        {id:"d7j1",emoji:"⛴️",t:"Jenny Lake 페리 타고 사진",s:"호수 건너 하이킹 시작점으로"},
+        {id:"d7j2",emoji:"💦",t:"Hidden Falls 폭포 앞 사진",s:"숲속 100ft 폭포"},
+      ]},
+      {label:"Teton 시닉", items:[
+        {id:"d7s1",emoji:"📸",t:"Oxbow Bend 반영 사진 찍기",s:"강물에 비친 티턴 산"},
+        {id:"d7s2",emoji:"🛖",t:"Mormon Row 옛날 헛간 사진",s:"티턴 배경 아이코닉 헛간"},
+        {id:"d7s3",emoji:"🦌",t:"무스 또는 펠리컨 찾아 사진",s:"Oxbow Bend 습지"},
+      ]},
+      {label:"Jackson 타운", items:[
+        {id:"d7t1",emoji:"🦌",t:"엘크뿔 아치 아래에서 사진",s:"Town Square의 뿔로 만든 아치"},
+        {id:"d7t2",emoji:"🍦",t:"허클베리 아이스크림 먹는 사진",s:"현지 야생 월귤 맛!"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d7walk",emoji:"🚶",t:"Inspiration Point까지 계단 오르기",s:"Jenny Lake+Jackson Hole 파노라마! 끝까지 완주"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d7smile",emoji:"😄",t:"엘크뿔 아치 아래에서 활짝 웃으며 사진",s:"오늘의 대표 사진! Jackson Town Square"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d7e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d7e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d7e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"엘크뿔 아치?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d7x1",emoji:"🌟",bonus:true,t:"Cascade Canyon까지 더 걷기",s:"평탄한 계곡길 — 무스·곰 가능!"},
+        {id:"d7x2",emoji:"🌟",bonus:true,t:"Schwabacher Landing 반영 사진",s:"티턴 반영 최고의 스팟"},
+      ]},
+    ],
+    guide:[
+      {time:"7:00",t:"Jenny Lake 이른 출발 ⛴️",b:`<p>주차 전쟁! 9am 전 도착 필수. 페리(성인 $18, 아동 $10)로 호수 건너면 하이킹 2mi 단축.</p>`},
+      {time:"8:00",t:"Hidden Falls + Inspiration Point 💦",b:`<p>Hidden Falls(0.5mi, 100ft 폭포) → Inspiration Point(계단 오르면 Jenny Lake+Jackson Hole 파노라마). 체력 되면 Cascade Canyon 더!</p>`},
+      {time:"12:00",t:"오후 Teton 시닉 📸",b:`<p>Oxbow Bend(강물에 비친 티턴), Schwabacher Landing(반영 최고), Mormon Row(역사 헛간+티턴). 무스·펠리컨 찾기.</p>`},
+      {time:"5:00",t:"Jackson 타운 🤠",b:`<p>Town Square 엘크뿔 아치 포토! 저녁은 Bapp Korean(한식!) 또는 Miazga's 바이슨버거. Moo's 허클베리 아이스크림 꼭.</p>`},
+      {time:"8:00",t:"JLL 복귀 🏨",b:`<p>밤 운전 야생동물 주의. 내일은 Casper로 이동.</p>`},
+    ],
+    quiz:[
+      {id:"d7q1",q:"Jenny Lake 같은 맑은 호수는 어떻게 생겼을까?",o:["빙하가 땅을 파고 녹은 물이 고여서","사람이 팠음","비만으로"],a:0,e:"옛날 빙하가 산에서 내려오며 땅을 움푹 파냈어. 빙하가 녹은 뒤 그 자리에 물이 고여 호수가 됐지. 이런 걸 빙하호라고 해!"},
+      {id:"d7q2",q:"티턴 같은 높은 산에 사는 작은 토끼 친척 '피카(pika)'는 왜 중요할까?",o:["기후변화를 알려주는 지표 동물이라","털이 예뻐서","빨라서"],a:0,e:"피카는 더위에 약해서 시원한 높은 곳에만 살아. 지구가 더워지면 피카가 더 높이 올라가야 해서, 과학자들이 기후변화 신호로 지켜봐!"},
+    ],
+    learn:[
+      {emoji:"🧊",t:"빙하호 · Glacial Lakes",c:"Jenny Lake는 <b>빙하가 땅을 파낸 자리</b>에 생긴 호수야. 빙하가 산을 내려오며 흙과 바위를 밀어내 움푹한 웅덩이를 만들고, 녹은 물이 고여 맑은 호수가 됐어.",look:"👀 호수 물이 유리처럼 맑고 차가워. 티턴 봉우리가 물에 거울처럼 비쳐!",w:["빙하호","glacial","moraine"]},
+      {emoji:"🐹",t:"피카 · 기후 지표종",c:"바위틈에 사는 토끼 친척. <b>더위에 아주 약해서</b> 시원한 고산에만 살아. 지구가 더워지면 갈 곳이 줄어들어서, 과학자들이 <b>기후변화 지표 동물</b>로 관찰해.",look:'👀 바위 무더기에서 "에엡!" 소리를 들어봐. 건초를 나르는 작은 회색 동물이 피카야.',w:["pika","기후 지표종","indicator"]},
+    ]
+  },
+
+  /* ===== DAY 8 ===== */
+  {
+    n:8, date:"7월 17일 · 금", dow:"Fri",
+    route:"Grand Teton → Casper 이동",
+    dist:"약 450 km · 동쪽 평원",
+    groups:[
+      {label:"티턴 마지막 아침", items:[
+        {id:"d8m1",emoji:"📸",t:"Schwabacher Landing 반영 사진 찍기",s:"아침빛 강물에 비친 티턴"},
+      ]},
+      {label:"Wind River 드라이브", items:[
+        {id:"d8w1",emoji:"🤠",t:"Dubois 서부 마을에서 사진",s:"카우보이 감성 타운"},
+        {id:"d8w2",emoji:"🏜️",t:"Wind River 협곡 경치 사진",s:"인디언 보호구역 통과"},
+        {id:"d8w3",emoji:"🍔",t:"바이슨버거 먹어보고 맛 평가하기",s:"Moose Outpost 무스소스 버거"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d8walk",emoji:"🚶",t:"Schwabacher Landing 강가 산책로 걷기",s:"차에서 내려 강가 트레일 끝까지! (비버·무스)"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d8smile",emoji:"😄",t:"Wind River 협곡 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 붉은 협곡 배경"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d8e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d8e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d8e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"Wind River 협곡?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d8x1",emoji:"🌟",bonus:true,t:"Pronghorn(가지뿔영양) 발견해 사진",s:"북미에서 가장 빠른 동물!"},
+        {id:"d8x2",emoji:"🌟",bonus:true,t:"Mormon Row 헛간 사진도 찍기",s:"티턴 배경 아이코닉 헛간"},
+      ]},
+    ],
+    guide:[
+      {time:"9:00",t:"티턴 마지막 아침 📸",b:`<p>Schwabacher Landing에서 아침빛 반영 사진(도보 5분, 비버·무스). Mormon Row 헛간도. 체크아웃 11am.</p>`},
+      {time:"11:00",t:"동쪽으로 출발 🚗",b:`<p>Moran Junction → US-26/287 동쪽. 약 4.5시간 평원 드라이브.</p>`},
+      {time:"12:30",t:"점심 · Dubois 🤠",b:`<p>서부 감성 타운. Moose Outpost 바이슨버거·무스소스 인기.</p>`},
+      {time:"2:00",t:"Wind River 협곡 🏜️",b:`<p>인디언 보호구역을 지나는 협곡 경치 드라이브. Lander 경유.</p>`},
+      {time:"5:00",t:"HIX Casper 체크인 🏨",b:`<p>조식 포함, 냉장고·전자레인지 있음. 저녁은 Thai Kitchen(Khao Soi) 또는 Pho Saigon.</p>`},
+    ],
+    quiz:[
+      {id:"d8q1",q:"Wyoming 평원에서 자주 보이는, 사슴처럼 생겼지만 아주 빠른 동물은?",o:["Pronghorn(가지뿔영양)","기린","캥거루"],a:0,e:"Pronghorn은 북미에서 가장 빠른 육상동물이야! 시속 88km까지 달려. 치타 다음으로 빠른데, 오래 달리기는 세계 최고야."},
+      {id:"d8q2",q:"평원과 산 사이 '보호구역(Reservation)'은 무엇일까?",o:["동물 보호소","원주민(Native American) 부족의 땅","국립공원"],a:1,e:"Wind River Reservation은 Shoshone·Arapaho 원주민 부족의 땅이야. 미국 원주민들은 이 땅에서 오랜 전통과 문화를 이어오고 있어."},
+    ],
+    learn:[
+      {emoji:"🦌",t:"Pronghorn · 북미의 스피드스타",c:"사슴이 아니라 독특한 <b>가지뿔영양</b>이야. 시속 88km로 <b>북미에서 가장 빠른</b> 동물! 아주 오래전 치타 같은 포식자에게서 도망치며 이 속도가 진화했대.",look:"👀 평원에서 흰 엉덩이에 뿔이 갈라진 동물을 찾아봐. 순식간에 사라질 만큼 빨라!",w:["pronghorn","가지뿔영양","speed"]},
+      {emoji:"🪶",t:"원주민의 땅 · Reservation",c:"Wind River는 <b>Shoshone·Arapaho 부족의 보호구역</b>이야. 이 땅의 원래 주인인 원주민들이 전통과 문화를 이어오는 곳. Devils Tower처럼 여러 자연 명소가 부족들에게 신성한 장소야.",look:"👀 지나는 마을과 지명에서 원주민 언어의 흔적을 찾아봐.",w:["Reservation","Shoshone","Arapaho"]},
+    ]
+  },
+
+  /* ===== DAY 9 ===== */
+  {
+    n:9, date:"7월 18일 · 토", dow:"Sat",
+    route:"Casper → Black Hills · Rushmore 야경 🌙",
+    dist:"약 480 km · 빡센 하루",
+    groups:[
+      {label:"Crazy Horse", items:[
+        {id:"d9c1",emoji:"🗿",t:"세계 최대 산악 조각 사진",s:"아직 만드는 중인 거대 조각"},
+        {id:"d9c2",emoji:"🪶",t:"원주민 문화 전시 하나 골라 사진",s:"문화센터·박물관에서 마음에 든 것"},
+      ]},
+      {label:"Needles Highway", items:[
+        {id:"d9n1",emoji:"🪡",t:"바늘 모양 화강암 첨탑 사진",s:"하늘을 찌르는 뾰족 바위들"},
+        {id:"d9n2",emoji:"🚗",t:"좁은 터널 통과 영상 찍기",s:"Needles Eye Tunnel (Sienna 딱 맞아!)"},
+      ]},
+      {label:"Mt. Rushmore 야경 🌙", items:[
+        {id:"d9r1",emoji:"🗿",t:"4명 대통령 얼굴 이름 다 맞히기",s:"Washington·Jefferson·Roosevelt·Lincoln"},
+        {id:"d9r2",emoji:"💡",t:"야간 점등 순간 영상 찍기",s:"9pm 조명이 켜지는 순간!"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d9walk",emoji:"🚶",t:"Sylvan Lake 호숫가 산책로 걷기",s:"화강암에 둘러싸인 호수 한 바퀴!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d9smile",emoji:"😄",t:"Mt. Rushmore 앞에서 활짝 웃으며 사진",s:"오늘의 대표 사진! 4대 대통령과 함께"},
+      ]},
+      {label:"🌙 잠들기 전 · Every Day", items:[
+        {id:"d9e1",emoji:"🚿",t:"씻고 잠자리 준비",s:""},
+        {id:"d9e2",emoji:"📝",t:"오늘의 일기 한 줄 쓰기",s:""},
+        {id:"d9e3",emoji:"✏️",t:"오늘 본 것 그림 그리기",s:"Rushmore 얼굴?"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d9x1",emoji:"🌟",bonus:true,t:"참전용사 예우 순서 끝까지 지켜보기",s:"레인저 프로그램 경건하게"},
+        {id:"d9x2",emoji:"🌟",bonus:true,t:"밤하늘 별 5개 이상 세어보기",s:"Black Hills는 별이 많아!"},
+      ]},
+    ],
+    guide:[
+      {time:"8:00",t:"Casper 출발 🚗",b:`<p>I-25 북 → I-90 동. 약 4.5시간 → Black Hills. 중간 점심.</p>`},
+      {time:"2:00",t:"Roosevelt Inn 체크인 🏨",b:`<p>Rushmore 2분 거리! 짐 풀고 바로 관광.</p>`},
+      {time:"2:30",t:"Crazy Horse Memorial 🗿",b:`<p>세계 최대 산악 조각(진행 중). 원주민 영웅 Crazy Horse를 새기는 중. 문화센터·박물관에서 원주민 문화 배우기.</p>`},
+      {time:"4:30",t:"Needles Highway 🪡",b:`<p>바늘 같은 화강암 첨탑 사이 시닉 드라이브. Needles Eye Tunnel(폭 8'4")은 Sienna 통과 OK! Sylvan Lake 산책.</p>`},
+      {time:"6:30",t:"이른 저녁 🍽️",b:`<p>야경 전 든든히. Keystone 타운 또는 Rushmore 방향.</p>`},
+      {time:"8:15",t:"Rushmore 야간 조명식 🌙",b:`<p>오늘의 하이라이트! 9pm 레인저 토크 + 영상 + 참전용사 예우 + 점등. 45분. 여름밤도 쌀쌀하니 재킷/담요 챙겨.</p>`},
+    ],
+    quiz:[
+      {id:"d9q1",q:"Mt. Rushmore 얼굴은 어떻게 만들었을까?",o:["다이너마이트와 드릴로 화강암을 깎아서","레고로 쌓아서","자연적으로 생겨서"],a:0,e:"1927~1941년, 조각가 Borglum과 400명 일꾼이 다이너마이트로 큰 바위를 날리고 드릴로 다듬어 만들었어. 얼굴 하나가 18m나 돼!"},
+      {id:"d9q2",q:"Black Hills의 바위가 조각에 딱 좋은 이유는?",o:["아주 단단하고 오래된 화강암이라","말랑말랑해서","색깔이 예뻐서"],a:0,e:"Black Hills는 약 17억 년 된 아주 단단한 화강암이야. 잘 부서지지 않아서 수백 년 동안 얼굴 모양을 유지할 수 있어!"},
+    ],
+    learn:[
+      {emoji:"🗿",t:"산을 조각하다 · Mt. Rushmore",c:"1927~1941년에 <b>다이너마이트와 드릴로 화강암을 깎아</b> 4명의 대통령 얼굴을 새겼어. 조각가 Gutzon Borglum과 400명의 일꾼이 14년간 작업했지. 얼굴 하나 높이가 <b>18m</b>!",look:"👀 Presidential Trail을 걸으며 조각 아래까지 가봐. 가까이서 보면 코 하나가 집채만 해!",w:["Rushmore","granite","1927"]},
+      {emoji:"🪶",t:"두 개의 산 조각 · Two Memorials",c:"Rushmore 근처엔 <b>Crazy Horse</b>라는 더 큰 조각이 아직 만들어지는 중이야. 원주민 영웅을 기리는 조각으로, 완성되면 세계 최대가 돼. 같은 Black Hills가 원주민에겐 신성한 땅이기도 해.",look:"👀 두 조각을 비교해봐. 하나는 완성됐고, 하나는 100년 넘게 진행 중이야.",w:["Crazy Horse","Native American","sacred"]},
+    ]
+  },
+
+  /* ===== DAY 10 ===== */
+  {
+    n:10, date:"7월 19일 · 일", dow:"Sun",
+    route:"Rushmore + Custer SP → Rochester 귀가 🏠",
+    dist:"약 950 km 귀가",
+    groups:[
+      {label:"Mt. Rushmore 낮", items:[
+        {id:"d10r1",emoji:"🔨",t:"조각가 작업실에서 도구·모형 사진",s:"Borglum의 작업실 구경"},
+      ]},
+      {label:"Custer State Park", items:[
+        {id:"d10c1",emoji:"🖼️",t:"Iron Mountain 액자 터널 사진",s:"터널로 Rushmore가 액자처럼!"},
+        {id:"d10c2",emoji:"🦬",t:"Wildlife Loop 바이슨 무리 사진",s:"1,400마리 야생 들소!"},
+        {id:"d10c3",emoji:"🫏",t:"Begging Burros 당나귀와 사진",s:"차창에 코 들이미는 야생 당나귀! ⭐"},
+      ]},
+      {label:"🚶 오늘의 걷기 · Every Day", items:[
+        {id:"d10walk",emoji:"🚶",t:"Presidential Trail 걷기",s:"조각 바로 아래까지 (0.6mi) 끝까지 완주!"},
+      ]},
+      {label:"😄 오늘의 하이라이트 사진 · Every Day", items:[
+        {id:"d10smile",emoji:"😄",t:"Begging Burros 당나귀와 활짝 웃으며 사진",s:"여행 마지막 대표 사진! 최고의 추억 ⭐"},
+      ]},
+      {label:"🌙 여행 마무리 · Every Day", items:[
+        {id:"d10e1",emoji:"🏡",t:"집 도착해서 짐 정리하기",s:"10일 대장정 끝!"},
+        {id:"d10e2",emoji:"📝",t:"여행 전체 베스트 순간 3개 쓰기",s:"10일 중 최고의 순간들"},
+        {id:"d10e3",emoji:"✏️",t:"여행 전체 그림 한 장 그리기",s:"가장 기억에 남는 장면"},
+      ]},
+      {label:"🌟 보너스 미션 · 하면 저금통에 적립!", items:[
+        {id:"d10x1",emoji:"🌟",bonus:true,t:"Rushmore 아침빛 정면 사진 다시 찍기",s:"주차권 재사용 — 낮 사진 최적!"},
+        {id:"d10x2",emoji:"🌟",bonus:true,t:"Pronghorn 또는 엘크도 발견해 사진",s:"Wildlife Loop 마지막 야생동물"},
+      ]},
+    ],
+    guide:[
+      {time:"8:00",t:"Rushmore 주간 재방문 🗿",b:`<p>주차권 재사용(전날 $10권 1년 유효). Presidential Trail로 조각 아래까지, Sculptor's Studio 구경. 아침빛이 얼굴 정면을 비춰 사진 최적!</p>`},
+      {time:"10:00",t:"Custer State Park 🦬",b:`<p>Iron Mountain Road(러시모어 액자 터널 3개!) 경유. 18마일 Wildlife Loop에서 1,400마리 바이슨. <b>Begging Burros</b>(야생 당나귀)가 차창에 코를 들이밀어 — 오늘의 하이라이트!</p><div class="tip">💡 바이슨 도로 횡단 잦음. 창문 닫고 거리 유지.</div>`},
+      {time:"12:30",t:"점심 후 귀가 출발 🚗",b:`<p>정오~1시 출발 → I-90 동쪽. 약 6.5시간. Wall·Chamberlain·Sioux Falls 경유.</p>`},
+      {time:"6:30",t:"Rochester 도착 🏠",b:`<p>10일 대장정 완료! 잘 다녀왔어. 🎉</p>`},
+    ],
+    quiz:[
+      {id:"d10q1",q:"한때 수천만 마리였다가 거의 멸종할 뻔한 Custer의 이 동물은?",o:["Bison(들소)","말","양"],a:0,e:"Bison은 옛날 대평원에 3천만~6천만 마리 살았는데, 1800년대 사냥으로 1천 마리 아래까지 줄었어. 지금은 보호로 회복 중이야. Custer에 1,400마리가 살아!"},
+      {id:"d10q2",q:"이번 여행에서 가장 오래된 것은 무엇이었을까?",o:["Black Hills 화강암 (약 17억 년)","Wall Drug 도넛","Yellowstone 초화산 폭발"],a:0,e:"Black Hills 화강암은 약 17억 년! Yellowstone 마지막 대폭발(64만 년 전)이나 Badlands 지층(수천만 년)보다 훨씬 오래됐어. 시간 여행 같은 여행이었지?"},
+    ],
+    learn:[
+      {emoji:"🦬",t:"돌아온 들소 · Bison Comeback",c:"한때 대평원에 <b>수천만 마리</b>가 살았는데, 1800년대 무분별한 사냥으로 <b>1천 마리 아래</b>까지 줄어 멸종 직전이었어. 보호 노력으로 다시 늘어나, Custer에만 1,400마리가 살아.",look:"👀 Wildlife Loop에서 거대한 들소 무리를 봐. 도로를 건널 땐 절대 재촉하지 말고 기다려!",w:["bison","멸종위기","conservation"]},
+      {emoji:"⏳",t:"시간 여행 · Deep Time",c:"이번 여행은 <b>시간 여행</b>이었어! Black Hills 화강암(17억 년), Bighorn 바다 암층(수억 년), Yellowstone 초화산(64만 년), Badlands 침식(지금도 진행 중). 땅은 아주 천천히, 그러나 끊임없이 변해.",look:"👀 오늘 본 것 중 가장 오래된 것과 가장 새것(방금 깎인 Badlands)을 떠올려봐.",w:["deep time","지질시대","17억 년"]},
+    ]
+  },
+];
+
+</script>
+<script>
+let CUR='ian', DAY=0;
+const mKey=(p,d)=>'ys_v4_m_'+p+'_d'+d;
+const qKey=d=>'ys_v4_q_d'+d;
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}}
+function saveM(){localStorage.setItem(mKey(CUR,DAY),JSON.stringify(mstate))}
+function saveQ(){localStorage.setItem(qKey(DAY),JSON.stringify(qstate))}
+let mstate={}, qstate={};
+
+const baseItems=d=>DAYS[d].groups.flatMap(g=>g.items).filter(m=>!m.bonus);
+const bonusItems=d=>DAYS[d].groups.flatMap(g=>g.items).filter(m=>m.bonus);
+
+// 특정 아이의 하루: 기본완료수, 보너스완료수
+function dayStats(p,d){
+  const s=load(mKey(p,d));
+  const base=baseItems(d).filter(m=>s[m.id]).length;
+  const bonus=bonusItems(d).filter(m=>s[m.id]).length;
+  return {base, bonus, baseTotal:baseItems(d).length};
+}
+// 저금통: 완료한 보너스 총 개수(earned). 여기서 이미 "메꿈"에 쓴 양을 빼면 잔액(balance).
+// 메꿈은 "실제로 기본을 놓쳤고, 그 개수만큼 저금통에서 소진"으로 계산 (오래된 날부터 순서대로 소진).
+function bankFor(p){
+  let earned=0, used=0;
+  for(let d=0;d<DAYS.length;d++){
+    const st=dayStats(p,d);
+    earned+=st.bonus;
+  }
+  // 각 날의 부족분을 저금통에서 순서대로 메꿈 (남은 잔액 한도 내에서만)
+  let pool=earned;
+  for(let d=0;d<DAYS.length;d++){
+    const st=dayStats(p,d);
+    const miss=st.baseTotal-st.base;
+    if(miss>0){ const cover=Math.min(miss,pool); pool-=cover; used+=cover; }
+  }
+  return {earned, used, balance:Math.max(0,earned-used)};
+}
+// 오늘 완주 여부: 기본 다 했으면 clear. 아니면 이 날 부족분이 저금통(다른 날 보너스)으로 메꿔지는지.
+function dayClearState(p,d){
+  const st=dayStats(p,d);
+  if(st.base>=st.baseTotal) return 'clear';
+  const miss=st.baseTotal-st.base;
+  // 이 날 자신의 보너스는 이 날 메꿈에 못 쓰게 하려면? → 단순화: 전체 저금통(잔액+이 날 몫 제외) 기준
+  // "다른 날들에서 번 보너스"로 이 날 부족분을 덮을 수 있나
+  let otherBonus=0;
+  for(let dd=0;dd<DAYS.length;dd++){ if(dd===d) continue; otherBonus+=dayStats(p,dd).bonus; }
+  if(otherBonus>=miss) return 'viabonus';
+  return 'incomplete';
+}
+
+function renderDayStrip(){
+  document.getElementById('daystrip').innerHTML=DAYS.map((d,i)=>`
+    <div class="daypill ${i===DAY?'active':''}" data-day="${i}"><div class="dn">${d.n}</div><div class="dd">${d.date.split(' · ')[0].replace('7월 ','7/')}</div></div>`).join('');
+}
+function renderHero(){
+  const d=DAYS[DAY];
+  document.getElementById('hero-day').textContent='Day '+d.n;
+  document.getElementById('hero-route').textContent='🚗 '+d.route;
+  document.getElementById('hero-chip').textContent=d.date+' · '+d.dist;
+}
+function renderHeader(){
+  const d=DAYS[DAY];
+  for(const p of ['ian','sean']){const st=dayStats(p,d==null?DAY:DAY);document.getElementById(p+'-summary').textContent=st.base+' / '+st.baseTotal+'개';}
+  const st=dayStats(CUR,DAY);
+  document.getElementById('cur-done').textContent=st.base;
+  document.getElementById('cur-total').textContent=st.baseTotal;
+  document.getElementById('cur-name').textContent=CUR==='ian'?'🦅 Ian':'🐻 Sean';
+  document.getElementById('cur-gauge').style.width=Math.min(100,(st.base/st.baseTotal)*100)+'%';
+  // 메달 (기본 미션 달성률 기준)
+  const pct = st.baseTotal>0 ? (st.base/st.baseTotal)*100 : 0;
+  const tier = pct>=100?3 : pct>=90?2 : pct>=80?1 : 0;
+  document.getElementById('m-bronze').className='medal'+(tier>=1?' earned':'');
+  document.getElementById('m-silver').className='medal'+(tier>=2?' earned':'');
+  document.getElementById('m-gold').className='medal'+(tier>=3?' earned':'');
+  // 새 등급 달성 시 축포 (아이·날짜별 최고 축하 등급 기록)
+  const celKey='ys_v4_cel_'+CUR+'_d'+DAY;
+  const celebrated=+(localStorage.getItem(celKey)||0);
+  if(tier>celebrated){
+    localStorage.setItem(celKey, tier);
+    celebrateMedal(tier);
+  }
+  // clear 메시지
+  const cs=dayClearState(CUR,DAY), cm=document.getElementById('clearmsg');
+  cm.className='clearmsg';
+  if(cs==='clear'){cm.textContent='🏆 오늘 미션 올클리어!';cm.classList.add('show')}
+  else if(cs==='viabonus'){cm.textContent='🌟 보너스 저금통으로 오늘도 완주 처리!';cm.classList.add('show','viabonus')}
+  // 저금통: 큰 숫자=남은 잔액, 부제=지금까지 모은 총 개수
+  const bk=bankFor(CUR);
+  document.getElementById('bank-cnt').textContent=bk.balance;
+  document.getElementById('bank-earned').textContent=bk.earned+'개';
+  document.getElementById('bank-l2').textContent = bk.used>0
+    ? ('🌟 '+bk.used+'개를 써서 못한 미션을 채웠어! (남은 '+bk.balance+'개)')
+    : '보너스를 모으면 못한 미션을 채워줘 🌟';
+}
+function missionCard(m){
+  const done=mstate[m.id];
+  const cls=['mission'];
+  if(done)cls.push('done');
+  if(m.bonus)cls.push('bonus');
+  if(m.id.includes('walk'))cls.push('walk');
+  if(m.id.includes('smile'))cls.push('smile');
+  return `<div class="${cls.join(' ')}" data-id="${m.id}">
+    <div class="box">${done?'✓':''}</div>
+    <div class="emoji">${m.emoji}</div>
+    <div class="body"><div class="title">${m.t}</div>${m.s?`<div class="sub">${m.s}</div>`:''}</div>
+  </div>`;
+}
+function renderMissions(){
+  const d=DAYS[DAY];
+  document.getElementById('mission-groups').innerHTML=d.groups.map(g=>{
+    const isBonus=g.items.every(m=>m.bonus);
+    return `<div class="section-label ${isBonus?'bonus':''}">${g.label}</div>${g.items.map(missionCard).join('')}`;
+  }).join('');
+}
+function renderGuide(){
+  const d=DAYS[DAY];
+  document.getElementById('timeline').innerHTML=d.guide.map((s,i)=>`
+    <div class="slot" data-slot="${i}"><div class="slot-head"><span class="slot-time">${s.time}</span><span class="slot-title">${s.t}</span><span class="slot-arrow">▶</span></div><div class="slot-body"><div class="slot-inner">${s.b}</div></div></div>`).join('');
+  document.getElementById('quiz-deck').innerHTML=d.quiz.map(q=>{
+    const ans=qstate[q.id],answered=ans!==undefined;
+    const opts=q.o.map((o,i)=>{let c='';if(answered){if(i===q.a)c='correct';else if(i===ans)c='wrong'}return `<button data-q="${q.id}" data-i="${i}" class="${c}">${o}</button>`}).join('');
+    return `<div class="qcard"><div class="q"><span class="qi">Q</span>${q.q}</div><div class="qopts">${opts}</div><div class="qexplain ${answered?'show':''}">💡 ${q.e}</div></div>`;
+  }).join('');
+  document.getElementById('learn-deck').innerHTML=d.learn.map(l=>`
+    <div class="lcard"><h4>${l.emoji} ${l.t}</h4><div class="concept">${l.c}</div><div class="look">${l.look}</div><div class="words">${l.w.map(w=>`<span class="word">${w}</span>`).join('')}</div></div>`).join('');
+}
+function loadDay(){mstate=load(mKey(CUR,DAY));qstate=load(qKey(DAY));renderHero();renderMissions();renderGuide();renderHeader();}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),1400)}
+
+document.addEventListener('click',e=>{
+  const dp=e.target.closest('.daypill');
+  if(dp){DAY=+dp.dataset.day;document.querySelectorAll('.daypill').forEach(x=>x.classList.remove('active'));dp.classList.add('active');dp.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});loadDay();window.scrollTo({top:0,behavior:'smooth'});return;}
+  const pb=e.target.closest('.pbtn');
+  if(pb){CUR=pb.dataset.p;document.querySelectorAll('.pbtn').forEach(b=>b.classList.remove('active'));pb.classList.add('active');mstate=load(mKey(CUR,DAY));renderMissions();renderHeader();return;}
+  const tab=e.target.closest('.tab');
+  if(tab){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');document.getElementById('panel-'+tab.dataset.tab).classList.add('active');return;}
+  const mc=e.target.closest('.mission');
+  if(mc){const id=mc.dataset.id;const isBonus=mc.classList.contains('bonus');if(mstate[id]){delete mstate[id]}else{mstate[id]=1;toast(isBonus?'🌟 보너스 저금통에 적립!':(CUR==='ian'?'🦅 Ian':'🐻 Sean')+' 완료! ✓')}saveM();renderMissions();renderHeader();return;}
+  const h=e.target.closest('.slot-head');if(h){h.parentElement.classList.toggle('open');return;}
+  const qb=e.target.closest('.qopts button');
+  if(qb){const id=qb.dataset.q,i=+qb.dataset.i;if(qstate[id]!==undefined)return;const d=DAYS[DAY];const q=d.quiz.find(x=>x.id===id);qstate[id]=i;saveQ();toast(i===q.a?'정답! 🎉':'아쉬워! 해설 확인');renderGuide();return;}
+  if(e.target.id==='reset-btn'){if(confirm((CUR==='ian'?'Ian':'Sean')+' · Day '+DAYS[DAY].n+' 미션 기록을 지울까?')){mstate={};saveM();renderMissions();renderHeader();}return;}
+});
+
+// ===== 메달 축하 + 축포 =====
+const MEDAL_INFO={1:{icon:'🥉',t1:'Bronze Medal!',t2:'오늘 미션 80% 달성!',colors:['#c58a5a','#e0b58a','#8a5a30']},
+                  2:{icon:'🥈',t1:'Silver Medal!',t2:'오늘 미션 90% 달성!',colors:['#a9b0b8','#d8dde2','#7e858c']},
+                  3:{icon:'🥇',t1:'Gold Medal!',t2:'오늘 미션 100% 완료!',colors:['#d9a441','#f0d9a8','#b8871f','#e8c15a']}};
+function celebrateMedal(tier){
+  const info=MEDAL_INFO[tier];
+  const banner=document.getElementById('medal-banner');
+  document.getElementById('mb-icon').textContent=info.icon;
+  document.getElementById('mb-t1').textContent=info.t1;
+  document.getElementById('mb-t2').textContent=info.t2;
+  banner.classList.add('show');
+  fireConfetti(info.colors, tier);
+  setTimeout(()=>banner.classList.remove('show'), 2200);
+}
+function fireConfetti(colors, tier){
+  const cv=document.getElementById('confetti');
+  cv.classList.add('show');
+  const ctx=cv.getContext('2d');
+  const W=cv.width=window.innerWidth, H=cv.height=window.innerHeight;
+  const count = tier===3?180 : tier===2?120 : 80;
+  const parts=[];
+  for(let i=0;i<count;i++){
+    parts.push({
+      x:W/2 + (Math.random()-0.5)*120,
+      y:H*0.38,
+      vx:(Math.random()-0.5)*13,
+      vy:Math.random()*-14-4,
+      g:0.32+Math.random()*0.15,
+      size:6+Math.random()*7,
+      color:colors[i%colors.length],
+      rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.35,
+      shape:Math.random()<0.5?'rect':'circ', life:0
+    });
+  }
+  let frame=0;
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    let alive=false;
+    for(const p of parts){
+      p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+      p.vx*=0.99;
+      if(p.y<H+30){alive=true}
+      const alpha=Math.max(0,1-p.life/110);
+      ctx.save();ctx.globalAlpha=alpha;ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.color;
+      if(p.shape==='rect')ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      else{ctx.beginPath();ctx.arc(0,0,p.size/2,0,6.28);ctx.fill()}
+      ctx.restore();
+    }
+    frame++;
+    if(alive && frame<160)requestAnimationFrame(tick);
+    else cv.classList.remove('show');
+  }
+  requestAnimationFrame(tick);
+}
+
+renderDayStrip();loadDay();
+</script>
+</body>
+</html>
